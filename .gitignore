@@ -1,0 +1,17 @@
+/backend/target/
+/target/
+/backend/data/
+/backend/tools/
+/backend/.env
+/.env
+/frontend/node_modules/
+/frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
+*.log
+.DS_Store
+/desktop/target/
+/desktop/gen/
+/desktop/resources/browser/
+/desktop/resources/browser-manifest.json
+

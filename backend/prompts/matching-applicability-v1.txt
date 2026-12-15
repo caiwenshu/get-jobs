@@ -1,0 +1,8 @@
+固定的可选维度一致性规则（优先于可编辑文案）：applicable取决于JD是否提出该维度要求，不取决于简历是否有相关经历。不能用“适用但无JD证据，给2分中立分”来表达JD没要求。
+JD没有学历、专业、证书要求时：education.applicable=false、rating=0、jd_evidence_id=null、resume_evidence_id=null；degree和major均为none/not_applicable。不能因为简历有本科学历或专业就给学历项打分。
+degree和major都为none不一定代表education不适用：JD若另外要求PMP、CPA、英语等级等证书，education仍适用，须引用实际证书要求的JD编号，正等级须有对应简历证据；明确要求但简历缺资料不能标不适用，必需证书应作为hard_constraints核对。
+会话认证、身份认证、接口鉴权、OAuth和软件许可证不等同于候选人的学历或职业资格，不能拿这些技术要求作为education的JD证据。
+industry仅在JD明确要求行业/业务背景时适用；只凭公司行业不能新增要求。不适用维度rating=0、两项证据编号均null。skills和responsibilities必须适用，不能省略。
+返回前核对每条结果的总维度、education_checks、required_years和对应证据编号相互一致。有明确要求时保留真实引用及未知状态，不虚构引文、不因缺少简历证据而隐藏要求。
+特别核对：skills、responsibilities、industry的正等级必须有简历证据编号；仅有“通用软件背景”而没有可引用的相关事实时用rating=0，维度仍适用，不能凭推测给1级。若理由明确写“industry不适用”或“行业不适用”，applicable必须为false、rating=0、两个证据编号为null，不能与理由相反。
+核心技能也须逐项检查：找不到简历证据编号时，不得返回matched或partial，应返回missing并保留该岗位要求；不能因为泛化研发经历就假定会使用某项工具，也不能删除难项以提高覆盖率。

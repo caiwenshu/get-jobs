@@ -1,0 +1,434 @@
+/* 参考 get_jobs 配置截图的蓝紫侧栏、标题操作区和浅色分组表单。 */
+:root {
+  --primary: #2563eb;
+  --border: #e1e8f1;
+  --radius: 14px;
+  background: #f5f8fc;
+}
+
+.sidebar,
+.mobile-nav-drawer .ant-drawer-content {
+  color: #fff;
+  background: linear-gradient(166deg, #245ad9 0%, #4a43d8 56%, #7335d1 100%);
+  border: 0;
+}
+
+.brand strong,
+.phase-note > strong {
+  color: #fff;
+}
+
+.brand-dot,
+.nav-item > .anticon {
+  color: #a5f1ec;
+}
+
+.brand-caption,
+.nav-section-label,
+.private-label {
+  color: #e0e9ff;
+}
+
+.brand-symbol {
+  background: #fff;
+  box-shadow: 0 4px 16px #13298020;
+}
+
+.brand-symbol span {
+  background: #3761d8;
+}
+
+.nav-item {
+  position: relative;
+  color: #f0f3ff;
+  border-radius: 10px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: #fff;
+  background: #ffffff17;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: #a5f1ec;
+}
+
+.nav-active-dot {
+  background: #a5f1ec;
+}
+
+.phase-note {
+  background: #ffffff0d;
+  border-color: #ffffff3b;
+}
+
+.phase-note .pill {
+  color: #fff;
+  background: #ffffff1a;
+}
+
+.phase-note p {
+  color: #e4eaff;
+}
+
+.phase-note button {
+  color: #c2fff6;
+}
+
+.side-inner :focus-visible {
+  outline-color: #a5f1ec;
+}
+
+.nav-close {
+  color: #fff;
+}
+
+.nav-close:hover {
+  color: #fff;
+  background: #ffffff26;
+}
+
+.topbar {
+  background: #ffffffd9;
+}
+
+.page-heading {
+  padding: 24px 26px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 16px #25417504;
+  flex-wrap: wrap;
+}
+
+.page-account .page-heading {
+  background: linear-gradient(110deg, #eaf9f5, #fff 74%);
+}
+
+.page-ai .page-heading {
+  background: linear-gradient(110deg, #f1eeff, #fff 74%);
+}
+
+.page-heading-copy {
+  position: relative;
+  padding-inline-start: 66px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.page-heading-copy .eyebrow {
+  font-size: 0.5625rem;
+  color: #61718a;
+}
+
+.page-heading h1 {
+  font-size: 1.625rem;
+}
+
+.page-glyph {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 6px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 24px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2874eb, #4e59dc);
+}
+
+.page-glyph.account {
+  background: linear-gradient(135deg, #12b4a8, #109b7d);
+}
+
+.page-glyph.ai {
+  background: linear-gradient(135deg, #9563e5, #6742cf);
+}
+
+.page-glyph.blacklist {
+  background: linear-gradient(135deg, #df6d87, #c05278);
+}
+
+.heading-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.heading-actions .button {
+  border-radius: 24px;
+  padding-inline: 17px;
+}
+
+.button.primary {
+  background: linear-gradient(110deg, #2563eb, #6651dc);
+  box-shadow: 0 3px 9px #3758d91f;
+}
+
+.button.primary:hover:not(:disabled) {
+  background: linear-gradient(110deg, #1c50c5, #5541c0);
+}
+
+.button.secondary:hover:not(:disabled) {
+  border-color: #9cb8ec;
+  background: #f5f9ff;
+}
+
+:focus-visible {
+  outline-color: #2563eb;
+}
+
+.platform-switch,
+.settings-nav {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 24px;
+  border: 1px solid #dce6f2;
+  border-radius: 26px;
+  background: linear-gradient(110deg, #edf5ff, #f0faf8);
+}
+
+.platform-switch button,
+.settings-nav button {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  border-radius: 22px;
+  padding: 9px 16px;
+  background: transparent;
+  color: #546179;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 0.8125rem;
+}
+
+.platform-switch button.active,
+.settings-nav button.active {
+  color: #fff;
+  background: linear-gradient(110deg, #2175d5, #7160dd);
+  box-shadow: 0 3px 8px #2d74d51a;
+}
+
+.platform-switch button:hover:not(.active),
+.settings-nav button:hover:not(.active) {
+  background: #ffffffbf;
+  color: #2456c0;
+}
+
+.account-editor {
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.account-editor > .panel-heading {
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: #fff;
+}
+
+.account-editor > .panel-body {
+  padding: 0;
+}
+
+.config-section {
+  padding: 22px 24px 24px;
+  border: 1px solid #d1e3ee;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  background: linear-gradient(125deg, #edf5fd, #f1fbf7);
+}
+
+.config-section:first-child {
+  border-radius: 0 0 14px 14px;
+}
+
+.config-section > legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin-bottom: 22px;
+  font-size: 0.875rem;
+  color: #264b68;
+}
+
+.config-section > legend + * {
+  clear: both;
+}
+
+.section-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #dcebf8;
+  color: #2b5f9d;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.config-section .override-option:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.config-section .override-option {
+  border-top-color: #d8e6ee;
+}
+
+.config-section .override-fields {
+  background: #ffffffc9;
+  border-color: #dbe7ee;
+}
+
+.account-editor > .panel-footer {
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.settings-grid > form.panel {
+  background: linear-gradient(125deg, #f3f1ff, #f3faf8);
+  border-color: #d6deef;
+}
+
+.settings-grid > form > .panel-heading {
+  padding-bottom: 24px;
+}
+
+.settings-grid > form > .panel-footer {
+  background: #ffffffa6;
+}
+
+.help-callout {
+  background: linear-gradient(125deg, #ecf4ff, #ecfaf5);
+  border-color: #cfdfed;
+  color: #4b6580;
+}
+
+.help-callout strong {
+  color: #2d5879;
+}
+
+.browser-illustration {
+  background: #f1f9fc;
+  border-color: #cddfe9;
+}
+
+.browser-illustration > i {
+  color: #44778b;
+}
+
+@media (max-width: 620px) {
+  .page-heading {
+    padding: 19px 17px;
+    gap: 18px;
+  }
+
+  .page-heading-copy {
+    padding-inline-start: 54px;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .page-glyph {
+    width: 40px;
+    height: 40px;
+    font-size: 21px;
+    border-radius: 12px;
+  }
+
+  .page-heading h1 {
+    font-size: 1.375rem;
+  }
+
+  .heading-actions {
+    margin: 0;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .heading-actions .button {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .config-section {
+    padding: 20px 18px;
+  }
+
+  .platform-switch,
+  .settings-nav {
+    margin-bottom: 20px;
+  }
+}
+
+@media (pointer: coarse) {
+  .platform-switch button,
+  .settings-nav button,
+  .heading-actions .button {
+    min-height: 48px;
+  }
+}
+.jobs-library-heading {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.jobs-library-heading > :first-child {
+  flex: 1 1 300px;
+}
+.jobs-library-actions,
+.collection-clear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.collection-clear-actions {
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+.collection-clear-dialog .field {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .jobs-library-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jobs-library-heading > :first-child {
+    flex: 0 1 auto;
+  }
+}
+.event-job-context {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.event-job-context .button { justify-self: start; }
+.event-job-title { font-weight: 600; }
+.event-job-context small, .event-scope { color: #64748b; font-size: 12px; }

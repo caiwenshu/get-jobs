@@ -1,0 +1,14 @@
+{
+  "platform": "boss",
+  "source": "https://www.zhipin.com/gongsi/job/9a438b88104baf051XR42dW7EVA~.html",
+  "verified_on": "2026-12-08",
+  "bands": [
+    { "key": "any", "name": "不限", "min_yuan": null, "max_yuan": null },
+    { "key": "under-3k", "name": "3K以下", "min_yuan": null, "max_yuan": 3000 },
+    { "key": "3-5k", "name": "3-5K", "min_yuan": 3000, "max_yuan": 5000 },
+    { "key": "5-10k", "name": "5-10K", "min_yuan": 5000, "max_yuan": 10000 },
+    { "key": "10-20k", "name": "10-20K", "min_yuan": 10000, "max_yuan": 20000 },
+    { "key": "20-50k", "name": "20-50K", "min_yuan": 20000, "max_yuan": 50000 },
+    { "key": "over-50k", "name": "50K以上", "min_yuan": 50000, "max_yuan": null }
+  ]
+}

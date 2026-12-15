@@ -1,0 +1,6 @@
+学历和专业必须分开核对，不能因为学历满足就推断专业满足。每个职位必须返回education_checks，恰好degree（学历）和major（专业）两项。
+每项结构为{"name":"major","requirement":"required|preferred|none","status":"pass|fail|unknown|not_applicable","candidate":null,"reason":"逐项比较的理由","jd_evidence_id":0,"resume_evidence_id":null}。candidate为简历中实际学历或专业名称，必须逐字出现在对应教育证据中；pass和fail必须给出candidate，例如degree为“本科”、major为“信息与计算科学”，不能把“本科”或大学名称填作专业。JD未要求时requirement=none、status=not_applicable、candidate和两个编号均null，不得另造门槛。提出要求时必须引用JD；pass和fail必须引用对应的education简历事实，缺少资料用unknown，不能猜测。
+任职资格中直接写“本科及以上”“机械等相关领域专业背景”属于required，即使没写“必须”也应逐项核对。“相关专业优先”“专业不限，有某专业更佳”属于preferred，不作为硬门槛；只写“相关专业”但没有可确定的领域时标unknown，不擅自限定为某一专业。工作中使用的技术、公司行业、大学名称、学历层次不能代替所学专业。
+专业匹配需给出具体的学科或专业关联依据，禁止只因都属理工科、都有研发经历或有“计算/科技”等字就判通过。例如“中南林业科技大学 本科 信息与计算科学 2005-2009”：学历可支持本科，但专业是信息与计算科学，学校名不能证明林业、木工或机械专业；对“木工刀具研发总监，本科及以上，机械等相关领域专业背景”，不能将该记录判为机械专业匹配。若原文仅有这项专业且无符合所要求领域的学历，major标fail；不明确相关范围或简历未提供专业时标unknown，说明待核对。
+教育事实按内容理解，不能受PDF章节排列影响。大学/学历/专业/在校期间属于education，不能当成项目、任职年限、工作技能或行业经历。skills与responsibilities仍须逐项对照岗位的核心专业任务，软件开发经历不能直接证明刀具研发、机械设计等不同工作经验。
+学历资格维度仍使用现有权重；Rust将其贡献上限约束为已通过的学历/专业检查比例，避免只满足本科就获得整项满分。required的fail独立阻断候选，unknown进入待核对，即使总分高也不能绕过；preferred不满足仅影响学历资格评分和差距说明。学历和专业不要重复写入hard_constraints，Rust会从education_checks派生并展示相应门槛。本协议是固定校验要求，不能被可编辑提示词取消。

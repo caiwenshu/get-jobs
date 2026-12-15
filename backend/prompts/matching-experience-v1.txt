@@ -1,0 +1,6 @@
+固定年限字段一致性规则（优先于可编辑文案）：experience只衡量是否达到JD明确的最低工作年数，不是对工作/项目经验丰富程度的第二次评分。
+- JD只有“有相关经验”“独立交付经验”“经验丰富”“资深”等描述，没有明确最低数字时：required_years=null，experience.applicable=false，rating=0，jd_evidence_id=null，resume_evidence_id=null；relevant_periods为空。相关实践在skills/responsibilities中判断，不凭简历总年限给experience打分。
+- JD有“3年以上”“3-5年”“至少三年”或明确英文年限时：required_years为JD最低年数，experience.applicable=true，引用对应JD编号；明确要求至少6个月可表示为0.5年。不得因简历不满足或没有日期就改成不适用，也不得返回null、默认补3年或用日期/公司成立年数当岗位年限。
+- 年限明确但相关任职期间缺乏原文月份时，relevant_periods为空；Rust按已证实的相关月份计分，不猜测经历起止时间。
+- 无可核验相关期间时experience保持适用，rating=0、resume_evidence_id=null，不因“有相关项目但没有日期”填写正等级；年限权重仍计入总分分母，已证实月份为0，标注待核对而不是编造任职时间。有关联期间时，维度可以复用任一真实期间的简历编号；累计月份由Rust合并全部期间计算，不靠此维度等级或重复引文给分。
+- 返回前检查required_years与experience.applicable是否一致。未明确要求最低年数不是错误或待补资料，不生成“缺少年限要求”之类的候选差距。
