@@ -706,6 +706,49 @@ async fn desktop_diagnostic_export_requires_token_and_preserves_business_records
 }
 
 #[tokio::test]
+async fn score_start_reports_the_missing_key_for_the_selected_ai_scope() {
+    let (s, dir) = setup().await;
+    let mut account = account(&s).await;
+    let error = get_jobs::service::tasks::start(s.clone(), &account.id, "score")
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("全局未保存 API Key"));
+
+    let global = AiConfig {
+        model: "global-model".into(),
+        api_key: Some(get_jobs::ai_keys::SecretInput("synthetic-global".into())),
+        ..Default::default()
+    };
+    configuration::save_ai(&mut s.pool.acquire().await.unwrap(), None, &global)
+        .await
+        .unwrap();
+    account.config.ai_override = Some(AiConfig {
+        base_url: "https://independent.example.test/v1".into(),
+        model: "account-model".into(),
+        ..Default::default()
+    });
+    configuration::save_account(&s.pool, &account, false)
+        .await
+        .unwrap();
+    let error = get_jobs::service::tasks::start(s.clone(), &account.id, "score")
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("当前账户启用了独立 AI"));
+    assert!(error.to_string().contains("关闭「单独配置 AI」"));
+
+    account.config.ai_override = None;
+    configuration::save_account(&s.pool, &account, false)
+        .await
+        .unwrap();
+    let error = get_jobs::service::tasks::start(s.clone(), &account.id, "score")
+        .await
+        .unwrap_err();
+    assert_eq!(error.to_string(), "请先为账户保存简历文字");
+    s.pool.close().await;
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[tokio::test]
 async fn ai_configuration_saves_key_atomically_without_exposing_it() {
     use axum::{
         body::{Body, to_bytes},

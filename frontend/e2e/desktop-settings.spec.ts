@@ -12,6 +12,44 @@ test('工作台明确手动执行，打开页面不启动任务', async ({ page 
   expect(mutations).toEqual([])
 })
 
+test('连接测试只锁定测试按钮，离开、取消和超时后可重新测试', async ({ page }) => {
+  const state = await mockWorkspace(page)
+  state.ai.timeout_seconds = 10
+  await page.clock.install()
+  let requests = 0
+  await page.route('**/api/ai/test', async route => {
+    requests++
+    // Keep the first three requests pending until the page aborts them.
+    if (requests === 4) await route.fulfill({ json: { ok: true } })
+  })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  const settings = nav.getByRole('button', { name: 'AI 与评分规则', exact: true })
+  const testButton = page.getByRole('button', { name: '测试已保存的连接', exact: true })
+  await settings.click()
+  await testButton.click()
+  await expect.poll(() => requests).toBe(1)
+  await expect(page.getByRole('button', { name: '正在测试连接…', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '修改 AI 配置', exact: true })).toBeEnabled()
+
+  await nav.getByRole('button', { name: '求职工作台', exact: true }).click()
+  await expect(page.getByRole('button', { name: '开启职位采集', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: '开启批量评分', exact: true })).toBeEnabled()
+  await settings.click()
+  await testButton.click()
+  await expect.poll(() => requests).toBe(2)
+  await page.getByRole('button', { name: '取消连接测试', exact: true }).click()
+  await expect(testButton).toBeEnabled()
+
+  await testButton.click()
+  await expect.poll(() => requests).toBe(3)
+  await page.clock.fastForward(16_000)
+  await expect(page.getByRole('alert').filter({ hasText: '等待连接测试结果超时' })).toBeVisible()
+  await testButton.click()
+  await expect(page.getByRole('status').filter({ hasText: '已保存的模型连接测试通过' })).toBeVisible()
+  await expect(testButton).toBeEnabled()
+})
+
 test('桌面在同一表单保存连接与密钥，关闭后清空，业务备份可用', async ({ page }) => {
   await mockWorkspace(page)
   await page.route('**/api/bootstrap', route => route.fulfill({ json: { token: 'desktop-test', delivery_enabled: true, desktop: true } }))
@@ -77,6 +115,19 @@ test('Web 密钥与连接一次保存，失败保留草稿，取消清空密钥'
   await page.getByRole('button',{name:'修改 AI 配置',exact:true}).click()
   await expect(page.locator('#global-ai-key')).toHaveValue('')
   expect(calls).toBe(2)
+})
+
+test('全局密钥已保存时仍显示缺少独立密钥的账户', async ({ page }) => {
+  const state = await mockWorkspace(page)
+  state.accounts[0].config.ai_override = { ...state.ai, model: 'account-model', has_api_key: false }
+  await page.goto('/')
+  await expect(page.getByText('account-model · API Key 待配置')).toBeVisible()
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: 'AI 与评分规则', exact: true }).click()
+  await expect(page.getByText('已保存，不回显', { exact: true })).toBeVisible()
+  await expect(page.getByText('当前账户使用独立 AI · account-model。')).toBeVisible()
+  await page.getByRole('button', { name: '修改账户 AI 配置', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: '单独配置 AI', exact: true })).toBeChecked()
+  await expect(page.locator('#account-ai-key')).toBeVisible()
 })
 
 test('账户独立 AI 在账户表单保存密钥，不修改全局配置', async ({ page }) => {

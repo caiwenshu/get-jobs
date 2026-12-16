@@ -45,7 +45,7 @@ import {
   type Account,
   type Resume,
 } from './types'
-import { request, utcTime } from './api'
+import { utcTime } from './api'
 import { fieldMessage } from './validation'
 const ScoreAuditPage = defineAsyncComponent(() => import('./components/ScoreAuditPage.vue'))
 const DeliveryPage = defineAsyncComponent(() => import('./components/DeliveryPage.vue'))
@@ -235,11 +235,15 @@ const recommended = computed(() =>
     .sort((a, b) => (b.matching?.score ?? -1) - (a.matching?.score ?? -1))
     .slice(0, 4),
 )
+const effectiveAiReady = computed(() => {
+  const accountAi = selectedAccount.value?.config.ai_override
+  return !!effectiveAi.value.model && (accountAi ? !!accountAi.has_api_key : keyConfigured.value)
+})
 const configuredCount = computed(
   () =>
     Number(!!selectedAccount.value) +
     Number(!!resumes.value.length) +
-    Number(!!effectiveAi.value.model),
+    Number(effectiveAiReady.value),
 )
 watch([jobSearch, filter, accountId], () => {
   jobPage.value = 1
@@ -758,18 +762,18 @@ function eventJobUrl(event: any) {
                   ><button type="button" @click="navigate('ai')">
                     <span
                       class="readiness-icon"
-                      :class="effectiveAi.model ? 'green' : 'muted'"
+                      :class="effectiveAiReady ? 'green' : 'muted'"
                       ><CheckCircleOutlined
-                        v-if="effectiveAi.model"
+                        v-if="effectiveAiReady"
                         aria-hidden="true" /><ClockCircleOutlined
                         v-else
                         aria-hidden="true" /></span
                     ><span
                       ><strong>AI 与评分策略</strong
                       ><small>{{
-                        effectiveAi.model
+                        effectiveAiReady
                           ? `${effectiveAi.model} · 门槛 ${effectiveRules.threshold} 分`
-                          : '配置模型连接与匹配规则'
+                          : effectiveAi.model ? `${effectiveAi.model} · API Key 待配置` : '配置模型连接与匹配规则'
                       }}</small></span
                     ><ArrowRightOutlined aria-hidden="true" />
                   </button>
@@ -1083,7 +1087,7 @@ function eventJobUrl(event: any) {
             </div>
             <div class="settings-grid">
               <div>
-                <SettingsOverview :tab="settingsTab" :ai="savedAi" :rules="savedRules" :key-configured="keyConfigured" :busy="busy" :desktop="desktop" @edit="editSettings" @test="run(() => request('/ai/test', 'POST'), '已保存的模型连接测试通过')" />
+                <SettingsOverview :tab="settingsTab" :ai="savedAi" :account-ai="selectedAccount?.config.ai_override" :rules="savedRules" :key-configured="keyConfigured" :busy="busy" :desktop="desktop" @edit="editSettings" @edit-account-ai="editAccount(selectedAccount)" />
                 <DesktopSettings v-if="settingsTab === 'model' && desktop" />
               </div>
               <aside class="settings-help">

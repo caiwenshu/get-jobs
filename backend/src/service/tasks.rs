@@ -40,11 +40,17 @@ pub async fn start(state: AppState, account_id: &str, kind: &str) -> Result<Task
         browser_log = slot.lock().await.as_ref().map(|d| d.diagnostics());
         snapshot
     } else {
-        let config: AiConfig = if let Some(c) = &account.config.ai_override {
-            c.clone()
-        } else {
-            configuration::global_ai(&state.pool).await?
+        let (config, missing_key_message) = match &account.config.ai_override {
+            Some(config) => (
+                config.clone(),
+                "当前账户启用了独立 AI，但未保存 API Key。请在 Boss 账户 → 修改当前账户中填写密钥，或关闭「单独配置 AI」后保存。",
+            ),
+            None => (
+                configuration::global_ai(&state.pool).await?,
+                "当前账户使用全局 AI，但全局未保存 API Key。请在 AI 与评分规则 → 修改 AI 配置中填写密钥并保存。",
+            ),
         };
+        ensure!(config.has_api_key, "{missing_key_message}");
         config.key(&state.ai_keys).await?;
         let rules: Rules = if let Some(r) = &account.config.rules_override {
             r.clone()

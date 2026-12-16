@@ -1,14 +1,56 @@
 <script setup lang="ts">
+import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { request } from '../api'
 import { dimensions, type AiConfig, type Rules } from '../types'
-defineProps<{
+const props = defineProps<{
   tab: 'model' | 'rules'
   ai: AiConfig
+  accountAi?: AiConfig | null
   rules: Rules
   keyConfigured: boolean
   busy: boolean
   desktop?: boolean
 }>()
-defineEmits<{ edit: []; test: [] }>()
+defineEmits<{ edit: []; editAccountAi: [] }>()
+
+const connectionTest = shallowRef<AbortController>()
+const testResult = ref<{ message: string; failed: boolean }>()
+
+function cancelConnectionTest() {
+  const current = connectionTest.value
+  connectionTest.value = undefined
+  current?.abort()
+}
+
+async function testConnection() {
+  if (connectionTest.value || props.busy) return
+  const controller = new AbortController()
+  connectionTest.value = controller
+  testResult.value = undefined
+  // Allow the backend to report the provider's configured timeout first.
+  const timeout = setTimeout(() => controller.abort(), (props.ai.timeout_seconds + 5) * 1000)
+  try {
+    const result = await request<{ ok?: boolean }>('/ai/test', 'POST', undefined, controller.signal)
+    if (result?.ok !== true) throw new Error('连接测试未收到有效的成功响应，请重试。')
+    if (connectionTest.value === controller) testResult.value = { message: '已保存的模型连接测试通过', failed: false }
+  } catch (error) {
+    if (connectionTest.value === controller) {
+      const message = controller.signal.aborted
+        ? '等待连接测试结果超时，请检查 AI 接口地址或网络后重试。'
+        : error instanceof Error ? error.message : '连接测试失败，请重试。'
+      testResult.value = { message, failed: true }
+    }
+  } finally {
+    clearTimeout(timeout)
+    if (connectionTest.value === controller) connectionTest.value = undefined
+  }
+}
+
+watch([() => props.tab, () => props.ai], () => {
+  cancelConnectionTest()
+  testResult.value = undefined
+})
+onBeforeUnmount(cancelConnectionTest)
 </script>
 
 <template>
@@ -28,6 +70,13 @@ defineEmits<{ edit: []; test: [] }>()
       </button>
     </div>
     <div class="panel-body">
+      <div v-if="accountAi" class="note">
+        <span>当前账户使用独立 AI · {{ accountAi.model }}。</span>
+        <template v-if="!accountAi.has_api_key">
+          <span>请为当前账户填写并保存 API Key，或关闭「单独配置 AI」。</span>
+          <button type="button" class="text-button" :disabled="busy" @click="$emit('editAccountAi')">修改账户 AI 配置</button>
+        </template>
+      </div>
       <span class="pill" :class="keyConfigured ? 'green' : 'amber'">{{
         keyConfigured ? (desktop ? '本机密钥已配置' : '服务端密钥已配置') : (desktop ? '本机密钥待配置' : '服务端密钥待配置')
       }}</span>
@@ -55,14 +104,24 @@ defineEmits<{ edit: []; test: [] }>()
       </dl>
     </div>
     <div class="panel-footer">
-      <span>点击“修改 AI 配置”可同时保存地址、模型和 API Key。</span
-      ><button
+      <span v-if="testResult" :role="testResult.failed ? 'alert' : 'status'">{{ testResult.message }}</span>
+      <span v-else>点击“修改 AI 配置”可同时保存地址、模型和 API Key。</span>
+      <button
+        v-if="connectionTest"
+        type="button"
+        class="button quiet"
+        @click="cancelConnectionTest"
+      >
+        取消连接测试
+      </button>
+      <button
         type="button"
         class="button secondary"
-        :disabled="busy"
-        @click="$emit('test')"
+        :disabled="busy || !!connectionTest"
+        :aria-busy="!!connectionTest"
+        @click="testConnection"
       >
-        测试已保存的连接
+        {{ connectionTest ? '正在测试连接…' : '测试已保存的连接' }}
       </button>
     </div>
   </section>
